@@ -144,16 +144,18 @@ def test_research_summary_endpoint():
     assert len(body["figures"]) == 8
 
 
-def test_vercel_entrypoint_and_portable_parity():
-    import importlib
+def test_vercel_services_config_and_portable_parity():
+    import json
     import joblib
     import numpy as np
     import pandas as pd
     import shap
 
-    sys.path.insert(0, str(ROOT))
-    vercel_mod = importlib.import_module("api.index")
-    assert hasattr(vercel_mod, "app")
+    vc = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    assert "services" in vc
+    assert set(vc["services"].keys()) == {"backend", "frontend"}
+    assert vc["services"]["backend"]["root"] == "backend"
+    assert vc["services"]["frontend"]["root"] == "frontend"
 
     rf = joblib.load(ROOT / "backend" / "ml" / "artifacts" / "best_crop_model.joblib")
     exp = shap.TreeExplainer(rf)

@@ -42,9 +42,9 @@ arpit project/
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r backend\requirements.txt
+pip install -r backend\requirements-dev.txt
 ```
-*(If `python` points to an inactive Windows Store alias, use your direct Python executable, e.g. `C:\Users\<user>\AppData\Local\Python\bin\python.exe -m venv .venv`.)*
+*(Use `backend\requirements-dev.txt` for local ML model training, SHAP, plotting, and tests; `backend\requirements.txt` contains the minimal runtime dependencies used by Vercel.)*
 
 ### 2. Download & Inspect Real Datasets
 ```powershell
@@ -80,19 +80,19 @@ Open `http://localhost:5173` in your browser to test:
 2. **Crop & Irrigation Results** → inspect SHAP drivers, OOD status, FAO-56 water balance, activated fuzzy rules, and click **Download Personalized PDF Report**.
 3. **Research & Models** → inspect executed CV/test metrics, confusion matrix, membership functions, and NASA/Mendeley evaluation results.
 
-## Deploying to Vercel (Full-Stack: React + FastAPI Serverless)
-This repository is pre-configured for **one-click full-stack Vercel deployment** via [vercel.json](vercel.json), [api/index.py](api/index.py), and root [requirements.txt](requirements.txt):
+## Deploying to Vercel (Multi-Service Monorepo: Vite + FastAPI)
+This repository is pre-configured for **Vercel Services** via [vercel.json](vercel.json):
 
-1. Push this project folder to a GitHub/GitLab/Bitbucket repository (ensure `backend/ml/artifacts/rf_portable.npz`, `*.json`, and `frontend/public/artifacts/` are committed).
-2. Import the repository in **Vercel** (`https://vercel.com/new`) with the **Framework Preset: Other** (automatically reads `vercel.json`) and root directory `.`.
+1. Push this project folder to GitHub (ensure `backend/ml/artifacts/rf_portable.npz`, `*.json`, and `frontend/public/artifacts/` are committed).
+2. Import the repository in **Vercel** (`https://vercel.com/new`) with **Root Directory: `./`** and **Application Preset: `Services`**.
 3. Click **Deploy**:
-   - Vercel builds `frontend/` (`cd frontend && npm install && npm run build`) into `frontend/dist` and serves all UI + static research plots from the CDN.
-   - Vercel deploys `api/index.py` using lightweight runtime dependencies (`fastapi`, `pydantic`, `numpy`, `httpx`, `reportlab`, `sqlalchemy` — excluding heavy training-only libraries like `scipy`, `pandas`, `xgboost`, `matplotlib`, and `scikit-learn` via `rf_portable.npz` and pure-NumPy TreeSHAP/Mamdani inference).
+   - **`frontend` service (`root: "frontend"`, `framework: "vite"`)** handles `/(.*)` and serves the React SPA plus CDN research figures (`frontend/public/artifacts/`).
+   - **`backend` service (`root: "backend"`, `framework: "fastapi"`)** handles `/api/(.*)` using lightweight runtime dependencies (`backend/requirements.txt`, excluding heavy training libraries via `rf_portable.npz` and pure-NumPy TreeSHAP/Mamdani inference).
    - Optionally set `DATABASE_URL` in Vercel Environment Variables (e.g., Neon/Supabase PostgreSQL) for persistent assessment history; if unset, Vercel automatically uses `/tmp/smartagri.db`.
-4. Alternatively, deploy from CLI:
+4. To test both services locally together via Vercel CLI:
    ```powershell
    npm i -g vercel
-   vercel --prod
+   vercel dev
    ```
 
 ---

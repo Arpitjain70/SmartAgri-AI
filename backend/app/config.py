@@ -3,8 +3,8 @@ from pathlib import Path
 import os
 import tempfile
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-BACKEND_DIR = ROOT_DIR / "backend"
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+ROOT_DIR = BACKEND_DIR.parent
 APP_DATA_DIR = BACKEND_DIR / "app" / "data"
 DATA_DIR = ROOT_DIR / "data"
 ML_ARTIFACTS_DIR = BACKEND_DIR / "ml" / "artifacts"

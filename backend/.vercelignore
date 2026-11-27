@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+smartagri.db
+tests/
+requirements-dev.txt
+ml/train_pipeline.py
+ml/artifacts/*.joblib
+ml/artifacts/*.png
+irrigation/verify_fuzzy.py
+irrigation/artifacts/*.png
+irrigation/artifacts/*.csv

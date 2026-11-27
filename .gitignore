@@ -1,0 +1,32 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+
+# Node & Frontend Build
+frontend/node_modules/
+frontend/dist/
+
+# Environment Secrets
+.env
+.env.local
+
+# LaTeX Intermediate Files (keep main.tex, references.bib, main.pdf, figures/)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# OS / IDE
+.DS_Store
+Thumbs.db

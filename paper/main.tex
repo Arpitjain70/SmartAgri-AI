@@ -1,0 +1,283 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{An Explainable Machine Learning and FAO-56--Grounded Fuzzy Logic Framework for Crop Recommendation and Precision Irrigation Decision Support}
+
+\author{
+\IEEEauthorblockN{Arpit Jain}
+\IEEEauthorblockA{\textit{School of Computer Science and Engineering}\\
+\textit{Galgotias University}, Greater Noida, India\\
+Email: arpit.jain@example.edu}
+\and
+\IEEEauthorblockN{Amit Kumar}
+\IEEEauthorblockA{\textit{School of Computer Science and Engineering}\\
+\textit{Galgotias University}, Greater Noida, India\\
+Email: amit.kumar@example.edu}
+\and
+\IEEEauthorblockN{Mr. Mohd. Faiz (Guide)}
+\IEEEauthorblockA{\textit{School of Computer Science and Engineering}\\
+\textit{Galgotias University}, Greater Noida, India\\
+Email: mohd.faiz@example.edu}
+}
+
+\maketitle
+
+\begin{abstract}
+Agricultural decision support requires both pre-planting crop selection compatible with soil and climate conditions and in-season irrigation scheduling driven by crop water demand. Although prior smart-agriculture prototypes combine machine learning (ML) and fuzzy logic, many lack physical evapotranspiration grounding, model explainability, out-of-distribution guardrails, and separate verification protocols. This paper presents and experimentally evaluates \textit{SmartAgri AI}, a modular, provenance-aware decision-support system integrating leakage-controlled supervised ML with SHAP attributions and an FAO-56--grounded 27-rule Mamdani Fuzzy Inference System (FIS). Six classifiers are benchmarked under 5-fold stratified cross-validation and a held-out 20\% test split ($N=440$) on the 2,200-sample, 22-crop benchmark dataset. Random Forest achieves the highest cross-validated Macro-F1 ($0.9949 \pm 0.0052$) and held-out test accuracy and Macro-F1 ($0.9932$), with only three misclassifications whose true labels all appear as runner-up candidates. For irrigation, daily reference evapotranspiration ($ET_0$) is computed via the FAO-56 Penman-Monteith equation, scaled by stage-specific Table~12 crop coefficients ($K_c$), adjusted for USDA-SCS effective rainfall, and fused with relative soil moisture inside a monotonic Mamdani FIS. Formal verification confirms 100\% rule coverage across 539 grid points, deterministic repeatability, and safe rejection of missing or invalid sensor inputs. Contrasting 120/121-day simulations using 2024 NASA POWER data for Greater Noida yield $r = 0.7738$ (dry summer) and $r = 0.7494$ (Kharif monsoon) between fuzzy urgency and root-zone depletion, while an empirical cross-check on 3,000 Mendeley IoT sensor records achieves 93.0\% agreement with recorded pump actuation. The platform explicitly separates candidate crop probabilities, irrigation urgency scores, net water depth (mm/day), and efficiency-adjusted gross application, avoiding unverified claims of yield improvement or water savings.
+\end{abstract}
+
+\begin{IEEEkeywords}
+smart agriculture, crop recommendation, explainable AI, SHAP, FAO-56 Penman-Monteith, Mamdani fuzzy inference, NASA POWER, precision irrigation
+\end{IEEEkeywords}
+
+\section{Introduction}
+Agricultural planning spans distinct temporal horizons and evidence requirements. Crop selection is predominantly a pre-planting decision governed by soil macronutrients, acidity, and seasonal climate patterns, whereas irrigation management occurs repeatedly across the growing season in response to atmospheric evaporative demand, crop phenology, rainfall, and root-zone soil moisture. While software platforms can assist with both decisions, presenting them inside a single interface does not collapse them into a single statistical problem~\cite{dey2024machine,alvim2022application}.
+
+Recent literature demonstrates high classification accuracy for tabular crop datasets using tree ensembles and kernel methods~\cite{dey2024machine,afzal2025incorporating,sharafat2025iot}. However, classification accuracy on a curated benchmark does not establish economic optimality, expected yield, or transferability across untested agro-climatic zones. Similarly, fuzzy irrigation systems~\cite{touati2013fuzzy,li2019realtime,desouza2020fuzzy,neugebauer2023fuzzy,bukhari2024fuzzy} frequently employ heuristic membership thresholds without anchoring water demand to established agronomic physics such as the FAO-56 Penman-Monteith evapotranspiration framework~\cite{allen1998fao56}, or fail to distinguish a unitless urgency score from physical water depth.
+
+Extending our earlier interim system design, this paper delivers an implemented, experimentally evaluated, and open web platform (\textit{SmartAgri AI}). Rather than claiming novelty merely from combining ML and fuzzy logic—which has been explored in prior integrated studies~\cite{patil2023novel,palakshappa2024smart,saha2025smart}—this research focuses on four verifiable technical contributions:
+\begin{enumerate}
+    \item \textbf{Leakage-Controlled Multi-Model Crop Benchmarking with XAI and OOD Guardrails:} Six supervised classifiers are tuned via training-only 5-fold stratified cross-validation and evaluated once on a held-out 20\% test set, augmented by SHAP TreeExplainer attributions~\cite{shams2024enhancing,sparc2024xai} and Mahalanobis-distance out-of-distribution (OOD) detection.
+    \item \textbf{FAO-56--Grounded 27-Rule Mamdani FIS:} Daily $ET_0$ (Penman-Monteith) and stage-specific $K_c$ ($ET_c = K_c \times ET_0$) replace ad-hoc temperature-only irrigation heuristics, while strictly separating fuzzy urgency ($0\text{--}100$), net crop water requirement (mm/day), and efficiency-adjusted gross application.
+    \item \textbf{Formal Fuzzy Verification and Multi-Source Empirical Evaluation:} We test 100\% rule coverage, boundary continuity, monotonicity, repeatability, missing-input safety, agreement against a 120/121-day FAO-56 soil-water balance driven by real 2024 NASA POWER weather, and cross-check against 3,000 real IoT soil-moisture and pump logs~\cite{kaur_mendeley_iot}.
+    \item \textbf{Provenance-Aware Full-Stack Software Implementation:} A FastAPI and React/TypeScript platform with automated PDF reporting that exposes data provenance (user input, NASA POWER API, ML model, FAO-56 physics, or Mamdani rule base) for every recommendation.
+\end{enumerate}
+
+\section{Background and Related Work}
+\subsection{Explainable ML for Crop Recommendation}
+Supervised crop recommendation models map soil nutrients ($N$, $P$, $K$), soil $\text{pH}$, temperature, relative humidity, and rainfall to discrete crop labels. Dey et al.~\cite{dey2024machine} benchmarked multiple classifiers across Indian agricultural and horticultural crops, and Afzal et al.~\cite{afzal2025incorporating} explored Random Forest--XGBoost ensembles. Sharafat et al.~\cite{sharafat2025iot} examined edge-deployed IoT crop prediction over 3,300 regional records. Because farmers and agronomists cannot audit black-box ensemble predictions, recent studies introduced SHAP and LIME explanations: Shams et al.~\cite{shams2024enhancing} proposed XAI-CROP using SHAP, SPARC~\cite{sparc2024xai} combined SHAP/LIME with tabular classification, and Thihlum et al.~\cite{thihlum2025explainable} integrated hybrid feature selection with explainable XGBoost. Remaining gaps include inadequate reporting of feature-engineering ablations, lack of explicit OOD warnings when user inputs fall outside the training manifold, and frequent conflation of class probability with agronomic suitability.
+
+\subsection{AI, FAO-56 Physics, and Fuzzy Irrigation}
+Systematic reviews by Alvim et al.~\cite{alvim2022application} and Umutoni and Samadi~\cite{umutoni2024application} emphasize heterogeneous evaluation targets and weak uncertainty reporting across intelligent irrigation studies. Farm-level decision-support prototypes~\cite{navarro2016decision,mohapatra2018neural,perea2021forecasting} integrate regression or neural estimators with neuro-fuzzy inference, while dedicated fuzzy controllers~\cite{touati2013fuzzy,li2019realtime,giusti2015fuzzy,desouza2020fuzzy,bukhari2024fuzzy} encode linguistic irrigation rules. Crucially, Neugebauer et al.~\cite{neugebauer2023fuzzy} demonstrated that modelled water consumption is highly sensitive to sensor placement and membership-function design, motivating complete publication of universes, membership parameters, and rule tables. Meanwhile, FAO Irrigation and Drainage Paper No.~56~\cite{allen1998fao56} remains the international physical standard for computing reference evapotranspiration ($ET_0$) and crop evapotranspiration ($ET_c = K_c \times ET_0$).
+
+\subsection{Integrated Systems and Research Gap}
+Patil et al.~\cite{patil2023novel}, Palakshappa et al.~\cite{palakshappa2024smart}, and Saha et al.~\cite{saha2025smart} demonstrated combined crop-selection and irrigation architectures. Table~\ref{tab:lit_gap} summarizes key literature and the specific gaps addressed in this work: (i) unmerged, provenance-tagged datasets avoiding invalid cross-dataset joins; (ii) local SHAP explanations paired with Mahalanobis OOD detection; (iii) physics-grounded $ET_c$ inputs inside a formalised 27-rule Mamdani FIS; and (iv) dual evaluation combining formal fuzzy property checks with real NASA POWER and IoT telemetry benchmarks.
+
+\begin{table}[t]
+\centering
+\caption{Qualitative Synthesis of Related Studies and Addressed Gaps}
+\label{tab:lit_gap}
+\scriptsize
+\begin{tabular}{p{1.9cm} p{2.3cm} p{3.4cm}}
+\toprule
+\textbf{Study} & \textbf{Scope} & \textbf{Gap Addressed Here} \\
+\midrule
+Dey et al.~\cite{dey2024machine}; Afzal et al.~\cite{afzal2025incorporating} & ML crop classifiers & Added local SHAP, OOD Mahalanobis checks, and error analysis \\
+Shams et al.~\cite{shams2024enhancing}; Thihlum et al.~\cite{thihlum2025explainable} & SHAP crop XAI & Integrated XAI with OOD flags and separate irrigation DSS \\
+Neugebauer et al.~\cite{neugebauer2023fuzzy}; Bukhari et al.~\cite{bukhari2024fuzzy} & Fuzzy irrigation control & Grounded demand in FAO-56 $ET_c$, published full 27-rule formal checks \\
+Patil et al.~\cite{patil2023novel}; Saha et al.~\cite{saha2025smart} & Integrated crop + irrigation & Enforced modular separation, explicit provenance, and non-fabricated depths \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Datasets and Exploratory Data Analysis}
+A central methodological principle of this study is \textbf{data compatibility}: crop-classification datasets and irrigation-telemetry datasets cannot be merged arbitrarily when they lack shared coordinates, timestamps, and physical variables. Table~\ref{tab:datasets} summarizes the four verified public sources utilized cleanly in modular branches.
+
+\begin{table*}[t]
+\centering
+\caption{Verified Public Data Sources, Licenses, and Modular Roles}
+\label{tab:datasets}
+\footnotesize
+\begin{tabular}{p{3.4cm} p{2.2cm} p{1.6cm} p{2.1cm} p{6.4cm}}
+\toprule
+\textbf{Dataset / Source} & \textbf{Provider / DOI} & \textbf{License} & \textbf{Scale} & \textbf{Role \& Verified Limitations} \\
+\midrule
+Crop Recommendation Dataset & Kaggle (\texttt{atharvaingle})~\cite{ingle2020crop} & Apache 2.0 & 2,200 rows, 7 features, 22 classes & Primary ML crop training/test benchmark. Clean (0 missing, 0 duplicates); balanced (100/crop); lacks coordinates, timestamps, and yield. \\
+NASA POWER Agroclimatology (\texttt{AG}) & NASA LaRC API & Public Domain & Daily (2024: 366 days/station) & Real meteorological forcing (\texttt{T2M}, \texttt{T2M\_MAX}, \texttt{T2M\_MIN}, \texttt{RH2M}, \texttt{WS2M}, \texttt{ALLSKY\_SFC\_SW\_DWN}, \texttt{PRECTOTCORR}) for Greater Noida ($28.4744^\circ\text{N}, 77.5040^\circ\text{E}$) and Pune. \\
+FAO-56 Table 12 Coefficients & FAO (Allen et al.~\cite{allen1998fao56}) & FAO Non-Comm. & 22 mapped crops & Lookup of $K_{c,\text{ini}}, K_{c,\text{mid}}, K_{c,\text{end}}$ and depletion fraction $p$. Assumes well-managed reference conditions. \\
+IoT Soil Moisture \& Motor On/Off Data & Mendeley Data~\cite{kaur_mendeley_iot} & CC BY NC 3.0 & 3,000 rows, 4 core fields & External empirical cross-check of FIS urgency vs. recorded water-pump actuation (52.3\% ON rate). Lacks crop labels and rainfall. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Crop Dataset Audit and EDA}
+Inspection of \texttt{Crop\_recommendation.csv} confirms exactly 2,200 observations, zero missing values, zero exact duplicate rows, and uniform support of 100 samples per class across all 22 crops (\textit{apple, banana, blackgram, chickpea, coconut, coffee, cotton, grapes, jute, kidneybeans, lentil, maize, mango, mothbeans, mungbean, muskmelon, orange, papaya, pigeonpeas, pomegranate, rice, watermelon}). Observed feature spans are $N \in [0, 140]$ ($\mu=50.55 \pm 36.92$), $P \in [5, 145]$ ($53.36 \pm 32.99$), $K \in [5, 205]$ ($48.15 \pm 50.65$), temperature $\in [8.83, 43.68]^\circ\text{C}$ ($25.62 \pm 5.06$), humidity $\in [14.26, 99.98]\%$ ($71.48 \pm 22.26$), $\text{pH} \in [3.50, 9.94]$ ($6.47 \pm 0.77$), and rainfall $\in [20.21, 298.56]\,\text{mm}$ ($103.46 \pm 54.96$). Strong positive correlation is observed between $P$ and $K$ ($r \approx 0.74$, driven by potassium/phosphorus-rich horticultural crops such as grapes and apples), while climate variables remain weakly correlated with NPK, as shown in Fig.~\ref{fig:eda}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/eda_correlation_heatmap.png}
+\caption{Feature correlation heatmap across the 2,200-sample crop recommendation dataset.}
+\label{fig:eda}
+\end{figure}
+
+\section{System Architecture and Methodology}
+\subsection{Modular Two-Branch Architecture}
+Fig.~\ref{fig:arch} illustrates the \textit{SmartAgri AI} pipeline. User inputs undergo Pydantic range validation and optional NASA POWER meteorological augmentation before branching cleanly into two independent decision modules: (1) supervised crop classification with SHAP and OOD checks, and (2) FAO-56 evapotranspiration calculation coupled to a 27-rule Mamdani FIS.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/system_architecture.png}
+\caption{Modular SmartAgri AI architecture separating supervised ML crop classification from FAO-56 + Mamdani fuzzy irrigation advice while preserving data provenance.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Crop Recommendation Pipeline}
+To prevent data leakage, the dataset is first partitioned via stratified 80/20 splitting into a train-validation set ($N_{\text{train}}=1,760$) and a genuinely held-out test set ($N_{\text{test}}=440$, 20 samples per class, seed 42). All standardization (\texttt{StandardScaler} inside scikit-learn \texttt{Pipeline}) and hyperparameter tuning (\texttt{GridSearchCV} with 5-fold stratified CV maximizing Macro-F1) execute strictly inside the training partition. Six model families are evaluated: Decision Tree, $k$-Nearest Neighbors ($k$-NN), RBF-kernel SVM, Random Forest, Gradient Boosting, and XGBoost. We also test an ablation adding three engineered features ($N/P$, $N/K$, and temperature--humidity product).
+
+Explainability is provided globally via permutation importance and SHAP \texttt{TreeExplainer}, and locally per user query by returning signed feature contributions $\phi_j$ toward the predicted crop class. To guard against silent extrapolation, we compute both univariate training bounds (min/max and 1st--99th percentiles) and multivariate Mahalanobis distance:
+\begin{equation}
+D_M(\mathbf{x}) = \sqrt{(\mathbf{x} - \boldsymbol{\mu}_{\text{train}})^T \Sigma_{\text{train}}^{-1} (\mathbf{x} - \boldsymbol{\mu}_{\text{train}})}
+\end{equation}
+flagging any query exceeding the 99th percentile training distance ($D_{P99}$) or univariate bounds as out-of-distribution.
+
+\subsection{FAO-56 Evapotranspiration and Soil-Water Balance}
+Reference evapotranspiration $ET_0$ ($\text{mm}\,\text{day}^{-1}$) is computed using the FAO-56 Penman-Monteith equation~\cite{allen1998fao56}:
+\begin{equation}
+ET_0 = \frac{0.408\,\Delta(R_n - G) + \gamma \frac{900}{T+273} u_2 (e_s - e_a)}{\Delta + \gamma(1 + 0.34\,u_2)}
+\end{equation}
+where $R_n$ is net radiation ($\text{MJ}\,\text{m}^{-2}\,\text{day}^{-1}$), $G \approx 0$ is daily soil heat flux, $T$ is mean daily air temperature ($^\circ\text{C}$), $u_2$ is 2\,m wind speed ($\text{m}\,\text{s}^{-1}$), $(e_s - e_a)$ is vapor pressure deficit ($\text{kPa}$), $\Delta$ is the slope of the saturation vapor pressure curve, and $\gamma$ is the psychrometric constant. When solar radiation or wind speed is omitted by a user, FAO-56 Chapter~3 missing-data procedures (Hargreaves radiation estimation and $u_2 = 2.0\,\text{m}\,\text{s}^{-1}$) are applied and explicitly tagged.
+
+Crop evapotranspiration is obtained via $ET_c = K_c \times ET_0$ using stage-interpolated FAO-56 Table~12 coefficients ($K_{c,\text{ini}}$, $K_{c,\text{mid}}$, $K_{c,\text{end}}$) mapped to all 22 crops. Daily effective rainfall $P_{\text{eff}}$ follows a piecewise USDA-SCS runoff-adjusted curve ($0.5P$ for $P \le 2\,\text{mm}$, $0.8P$ for $2 < P \le 25\,\text{mm}$, and $20 + 0.5(P-25)$ above $25\,\text{mm}$). Net daily irrigation requirement is $I_{\text{net}} = \max(0, ET_c - P_{\text{eff}})$. Efficiency-adjusted gross application $I_{\text{gross}} = I_{\text{net}} / \eta_{\text{method}}$ is computed \textit{only} when irrigation method efficiency $\eta_{\text{method}}$ (drip $0.90$, sprinkler $0.75$, furrow/basin $0.60$, flood $0.50$) is supplied; otherwise, gross volume is deliberately omitted rather than fabricated.
+
+\subsection{Mamdani Fuzzy Inference System}
+Our Mamdani FIS uses three physical inputs—relative soil moisture $M \in [0, 100]\%$, daily effective rainfall $P_{\text{eff}} \in [0, 30]\,\text{mm/day}$, and crop demand $ET_c \in [0, 12]\,\text{mm/day}$—and produces a crisp irrigation urgency index $U \in [0, 100]$ via \texttt{min} implication, \texttt{max} aggregation, and centroid defuzzification. Symmetric overlapping Ruspini triangular/trapezoidal membership functions (Fig.~\ref{fig:fuzzy_mfs}) partition each universe (\texttt{Low}, \texttt{Medium}, \texttt{High} for inputs; \texttt{Very\_Low} at $[0,0,25]$, \texttt{Low} at $[0,25,50]$, \texttt{Moderate} at $[25,50,75]$, \texttt{High} at $[50,75,100]$, \texttt{Critical} at $[75,100,100]$ for output). All $3 \times 3 \times 3 = 27$ antecedent combinations are defined monotonically in Table~\ref{tab:fuzzy_rules}. Missing soil moisture or out-of-bounds values ($M \notin [0,100]$) trigger explicit \texttt{insufficient\_data} or \texttt{invalid\_input} responses.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fuzzy_membership_functions.png}
+\caption{Defined input and output membership functions for the 27-rule Mamdani Irrigation FIS.}
+\label{fig:fuzzy_mfs}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Complete 27-Rule Monotonic Mamdani Rule Base ($M$: Moisture, $P_{\text{eff}}$: Rain, $ET_c$: Demand)}
+\label{tab:fuzzy_rules}
+\setlength{\tabcolsep}{3.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ccccc|ccccc}
+\toprule
+\textbf{ID} & \textbf{$M$} & \textbf{$P_{\text{eff}}$} & \textbf{$ET_c$} & \textbf{Urgency} & \textbf{ID} & \textbf{$M$} & \textbf{$P_{\text{eff}}$} & \textbf{$ET_c$} & \textbf{Urgency} \\
+\midrule
+R01 & High & High & Low & Very Low & R15 & Med & Med & High & High \\
+R02 & High & High & Med & Very Low & R16 & Med & Low & Low & Moderate \\
+R03 & High & High & High & Very Low & R17 & Med & Low & Med & High \\
+R04 & High & Med & Low & Very Low & R18 & Med & Low & High & High \\
+R05 & High & Med & Med & Very Low & R19 & Low & High & Low & Low \\
+R06 & High & Med & High & Low & R20 & Low & High & Med & Moderate \\
+R07 & High & Low & Low & Very Low & R21 & Low & High & High & High \\
+R08 & High & Low & Med & Low & R22 & Low & Med & Low & Moderate \\
+R09 & High & Low & High & Moderate & R23 & Low & Med & Med & High \\
+R10 & Med & High & Low & Very Low & R24 & Low & Med & High & Critical \\
+R11 & Med & High & Med & Low & R25 & Low & Low & Low & High \\
+R12 & Med & High & High & Low & R26 & Low & Low & Med & Critical \\
+R13 & Med & Med & Low & Low & R27 & Low & Low & High & Critical \\
+R14 & Med & Med & Med & Moderate & \multicolumn{5}{c}{\textit{(All 27 combinations covered)}} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Experimental Results}
+\subsection{Crop Classification Benchmark and Error Analysis}
+Table~\ref{tab:ml_results} reports the executed 5-fold CV and held-out test results across all six classifiers (Fig.~\ref{fig:ml_comp}). Random Forest (300 trees, \texttt{max\_depth}=14) ranks first under training-only 5-fold CV Macro-F1 ($0.9949 \pm 0.0052$) and achieves $0.9932$ held-out test accuracy and Macro-F1, followed by Gradient Boosting ($0.9909$ test Macro-F1) and SVM-RBF ($0.9886$). Adding engineered ratios ($N/P$, $N/K$, heat--humidity index) slightly reduced Random Forest CV Macro-F1 from $0.9949$ to $0.9920$, so the parsimonious 7-feature set was retained.
+
+\begin{table}[t]
+\centering
+\caption{Crop Classifier Comparison on 5-Fold Train CV and Held-Out Test Set ($N_{\text{test}}=440$)}
+\label{tab:ml_results}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{CV Macro-F1} & \textbf{Test Acc.} & \textbf{Test M-F1} & \textbf{ms/sample} \\
+\midrule
+\textbf{Random Forest} & \textbf{0.9949 $\pm$ 0.0052} & \textbf{0.9932} & \textbf{0.9932} & 0.1433 \\
+XGBoost & 0.9920 $\pm$ 0.0028 & 0.9864 & 0.9862 & 0.0221 \\
+Gradient Boosting & 0.9874 $\pm$ 0.0065 & 0.9909 & 0.9909 & 0.0168 \\
+Decision Tree & 0.9858 $\pm$ 0.0051 & 0.9795 & 0.9794 & 0.0022 \\
+SVM (RBF) & 0.9828 $\pm$ 0.0018 & 0.9886 & 0.9886 & 0.0329 \\
+$k$-NN ($k=5$) & 0.9680 $\pm$ 0.0121 & 0.9818 & 0.9816 & 0.0107 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/ml_model_comparison.png}
+\caption{Comparison of 5-fold train CV Macro-F1, held-out test accuracy, and held-out test Macro-F1 across six classifiers.}
+\label{fig:ml_comp}
+\end{figure}
+
+Confusion-matrix inspection (Fig.~\ref{fig:cm}) reveals that 19 of 22 classes achieve 100\% test recall and only 3 of 440 held-out samples are misclassified by Random Forest: row~789 (\textit{blackgram} predicted as \textit{maize}, prob 0.560 vs.\ 0.300), row~838 (\textit{lentil} predicted as \textit{mothbeans}, prob 0.495 vs.\ 0.442), and row~83 (\textit{rice} predicted as \textit{jute}, prob 0.659 vs.\ 0.334). In every case, the true crop is the model's runner-up candidate, directly motivating the UI presentation of top-$k$ alternatives rather than a single deterministic label.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/ml_confusion_matrix_best.png}
+\caption{Held-out test confusion matrix ($N=440$) for the selected Random Forest model.}
+\label{fig:cm}
+\end{figure}
+
+Global SHAP and permutation importance analyses (Fig.~\ref{fig:shap}) consistently identify relative humidity (mean $|\text{SHAP}|=0.0325$, permutation $\Delta F_1 = 0.290$), potassium ($0.0271$), rainfall ($0.0259$), nitrogen ($0.0254$), and phosphorus ($0.0245$) as the dominant discriminators, while temperature and pH play secondary roles.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/ml_feature_importance_shap.png}
+\caption{Global mean $|\text{SHAP}|$ impact and held-out test permutation importance for Random Forest.}
+\label{fig:shap}
+\end{figure}
+
+\subsection{Fuzzy Verification, FAO-56 Simulation, and IoT Cross-Check}
+Across a uniform $11 \times 7 \times 7$ grid (539 points), the Mamdani FIS achieves \textbf{100.0\% rule coverage} (zero uncovered points, all 27 rules activated), deterministic repeatability, and safe \texttt{insufficient\_data}/\texttt{invalid\_input} rejection. The maximum 1\%-moisture step change is $3.84$ urgency points (Fig.~\ref{fig:fuzzy_mono}). Small localized centroid non-monotonicities ($3$ in soil-moisture sweeps and $12$ in $ET_c$ sweeps $>0.25$ points) arise from clipped trapezoid center-of-area shifts inherent to Mamdani min-max centroid defuzzification.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fuzzy_monotonicity_response.png}
+\caption{Mamdani FIS urgency response across soil moisture at three $ET_c$ demand levels ($P_{\text{eff}}=2.0\,\text{mm/day}$).}
+\label{fig:fuzzy_mono}
+\end{figure}
+
+Table~\ref{tab:irr_eval} summarizes two contrasting 2024 NASA POWER simulations for Greater Noida ($28.4744^\circ\text{N}, 77.5040^\circ\text{E}$, loam soil $\text{TAW}=150\,\text{mm}$, $\text{RAW}=82.5\,\text{mm}$) alongside the Mendeley IoT cross-check. During the dry summer season (Fig.~\ref{fig:nasa_sim}), $ET_c$ totals $677.27\,\text{mm}$ against only $29.12\,\text{mm}$ rainfall; fuzzy urgency correlates strongly with root-zone depletion ($r = 0.7738$) and issues graded early warnings ($41$ days $\ge 55$) ahead of the $8$ discrete FAO-56 RAW refill events ($72.73\%$ binary agreement). During the monsoon Kharif season ($760.09\,\text{mm}$ rain vs.\ $366.17\,\text{mm}$ $ET_c$), both FAO-56 and FIS agree 100.0\% on zero triggers ($r = 0.7494$). Finally, evaluated on 600 evenly sampled records from the 3,000-row Mendeley IoT dataset~\cite{kaur_mendeley_iot} (scaled soil moisture $[314.5, 984.8] \to [0,100]\%$, generic $K_c=1.0$), mean FIS urgency is $81.76$ when the water motor is ON versus $35.11$ when OFF, yielding \textbf{93.0\% agreement} at threshold $55$.
+
+\begin{table}[t]
+\centering
+\caption{FAO-56 Baseline Simulation (NASA POWER 2024) and Mendeley IoT Cross-Check}
+\label{tab:irr_eval}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{2.3cm} p{3.5cm} p{2.0cm}}
+\toprule
+\textbf{Evaluation Regime} & \textbf{Key Measured Metrics} & \textbf{Agreement / Corr.} \\
+\midrule
+Summer Maize (121d, Feb--Jun) & $\overline{ET_0}=7.40$, Rain=$29.1\,\text{mm}$, $ET_c=677.3\,\text{mm}$ & $r=0.7738$, Agr.\ $72.73\%$ \\
+Kharif Maize (120d, Jun--Oct) & $\overline{ET_0}=4.52$, Rain=$760.1\,\text{mm}$, $ET_c=366.2\,\text{mm}$ & $r=0.7494$, Agr.\ $100.0\%$ \\
+Mendeley IoT Logs ($N=3,000$) & Motor ON $\bar{U}=81.76$; Motor OFF $\bar{U}=35.11$ & Threshold-55 Agr.\ $93.0\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/irrigation_fao56_nasa_simulation.png}
+\caption{121-day dry summer maize FAO-56 water balance and Mamdani urgency using 2024 NASA POWER data for Greater Noida.}
+\label{fig:nasa_sim}
+\end{figure}
+
+\section{Web Platform Implementation}
+The complete \textit{SmartAgri AI} web platform implements four integrated views: (1) an overview dashboard explaining the modular workflow; (2) a farmer input form supporting optional fields, preset agronomic scenarios, and one-click NASA POWER auto-fill; (3) a dual-panel results dashboard displaying primary/alternative crop candidates, local SHAP charts, Mahalanobis OOD alerts, FAO-56 water balance metrics, activated fuzzy rules, and ReportLab PDF export; and (4) an interactive Research Dashboard exposing all model benchmarks, confusion matrices, and verification artifacts. All seven automated \texttt{pytest} integration tests (covering API health, fuzzy safety, FAO-56 missing-method omission, OOD flagging, end-to-end assessment + PDF generation, and research summary endpoints) and the TypeScript/Vite frontend production build pass without error.
+
+\section{Discussion, Limitations, and Threats to Validity}
+Several important limitations govern interpretation. First, the Kaggle Crop Recommendation dataset is balanced and augmented without geographic coordinates or harvest yield outcomes; a 99.32\% test accuracy reflects faithful modeling of that benchmark's distribution rather than guaranteed agronomic optimality in unrepresented soils. Second, the Mendeley IoT dataset lacks crop type and rainfall, requiring generic $K_c=1.0$ and min-max sensor scaling. Third, minor centroid non-monotonicities observed in Mamdani defuzzification highlight a known trade-off compared to Takagi-Sugeno consequents~\cite{takagi1985fuzzy}. Fourth, because no multi-month controlled field plot trial was conducted, this paper makes \textbf{no claims} of real-world water conservation or yield increase; the system remains an advisory software prototype without automated pump actuation.
+
+\section{Conclusion and Future Work}
+This work transformed an interim conceptual design into an end-to-end, reproducible, and explainable smart-agriculture platform combining Random Forest crop classification with SHAP and OOD checks alongside an FAO-56--grounded 27-rule Mamdani fuzzy irrigation module. Experiments confirm strong held-out classification performance ($0.9932$ Macro-F1), 100\% fuzzy rule coverage, strong alignment with NASA POWER FAO-56 soil-water dynamics ($r \le 0.774$), and 93.0\% empirical agreement with IoT motor actuation logs. Future work will incorporate regionally stratified Soil Health Card datasets, soil-moisture sensor calibration across root depths, Takagi-Sugeno monotonicity refinements, and supervised agronomic field trials.
+
+\section*{Acknowledgment}
+The authors thank the School of Computer Science and Engineering, Galgotias University, and the open-data providers at NASA POWER, FAO, Kaggle, and Mendeley Data.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

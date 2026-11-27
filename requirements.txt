@@ -1,0 +1,8 @@
+# Lightweight runtime dependencies for Vercel Serverless Python Deployment
+# (Excludes training-only packages like scipy, pandas, xgboost, matplotlib, scikit-learn, shap, pytest)
+fastapi>=0.115.0
+pydantic>=2.9.0
+numpy>=2.0.0
+httpx>=0.27.0
+reportlab>=4.2.0
+sqlalchemy>=2.0.0

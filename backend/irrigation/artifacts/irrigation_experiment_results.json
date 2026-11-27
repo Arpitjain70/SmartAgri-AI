@@ -1,0 +1,575 @@
+{
+  "fis_definition": {
+    "method": "Mamdani",
+    "and_operator": "min",
+    "aggregation": "max",
+    "defuzzification": "centroid",
+    "inputs": {
+      "soil_moisture": {
+        "unit": "%",
+        "range": [
+          0,
+          100
+        ],
+        "sets": {
+          "Low": {
+            "type": "trapmf",
+            "params": [
+              0,
+              0,
+              20,
+              45
+            ]
+          },
+          "Medium": {
+            "type": "trimf",
+            "params": [
+              25,
+              50,
+              75
+            ]
+          },
+          "High": {
+            "type": "trapmf",
+            "params": [
+              55,
+              80,
+              100,
+              100
+            ]
+          }
+        }
+      },
+      "effective_rainfall": {
+        "unit": "mm/day",
+        "range": [
+          0,
+          30
+        ],
+        "sets": {
+          "Low": {
+            "type": "trapmf",
+            "params": [
+              0,
+              0,
+              4,
+              12
+            ]
+          },
+          "Medium": {
+            "type": "trimf",
+            "params": [
+              6,
+              14,
+              22
+            ]
+          },
+          "High": {
+            "type": "trapmf",
+            "params": [
+              16,
+              24,
+              30,
+              30
+            ]
+          }
+        }
+      },
+      "etc_demand": {
+        "unit": "mm/day",
+        "range": [
+          0,
+          12
+        ],
+        "sets": {
+          "Low": {
+            "type": "trapmf",
+            "params": [
+              0,
+              0,
+              2.0,
+              5.0
+            ]
+          },
+          "Medium": {
+            "type": "trimf",
+            "params": [
+              3.0,
+              6.0,
+              9.0
+            ]
+          },
+          "High": {
+            "type": "trapmf",
+            "params": [
+              7.0,
+              10.0,
+              12.0,
+              12.0
+            ]
+          }
+        }
+      }
+    },
+    "output": {
+      "irrigation_urgency": {
+        "unit": "score (0-100)",
+        "range": [
+          0,
+          100
+        ],
+        "sets": {
+          "Very_Low": {
+            "type": "trimf",
+            "params": [
+              0,
+              0,
+              25
+            ]
+          },
+          "Low": {
+            "type": "trimf",
+            "params": [
+              0,
+              25,
+              50
+            ]
+          },
+          "Moderate": {
+            "type": "trimf",
+            "params": [
+              25,
+              50,
+              75
+            ]
+          },
+          "High": {
+            "type": "trimf",
+            "params": [
+              50,
+              75,
+              100
+            ]
+          },
+          "Critical": {
+            "type": "trimf",
+            "params": [
+              75,
+              100,
+              100
+            ]
+          }
+        }
+      }
+    },
+    "rules": [
+      {
+        "rule_id": "R01",
+        "soil_moisture": "High",
+        "effective_rainfall": "High",
+        "etc_demand": "Low",
+        "urgency": "Very_Low"
+      },
+      {
+        "rule_id": "R02",
+        "soil_moisture": "High",
+        "effective_rainfall": "High",
+        "etc_demand": "Medium",
+        "urgency": "Very_Low"
+      },
+      {
+        "rule_id": "R03",
+        "soil_moisture": "High",
+        "effective_rainfall": "High",
+        "etc_demand": "High",
+        "urgency": "Very_Low"
+      },
+      {
+        "rule_id": "R04",
+        "soil_moisture": "High",
+        "effective_rainfall": "Medium",
+        "etc_demand": "Low",
+        "urgency": "Very_Low"
+      },
+      {
+        "rule_id": "R05",
+        "soil_moisture": "High",
+        "effective_rainfall": "Medium",
+        "etc_demand": "Medium",
+        "urgency": "Very_Low"
+      },
+      {
+        "rule_id": "R06",
+        "soil_moisture": "High",
+        "effective_rainfall": "Medium",
+        "etc_demand": "High",
+        "urgency": "Low"
+      },
+      {
+        "rule_id": "R07",
+        "soil_moisture": "High",
+        "effective_rainfall": "Low",
+        "etc_demand": "Low",
+        "urgency": "Very_Low"
+      },
+      {
+        "rule_id": "R08",
+        "soil_moisture": "High",
+        "effective_rainfall": "Low",
+        "etc_demand": "Medium",
+        "urgency": "Low"
+      },
+      {
+        "rule_id": "R09",
+        "soil_moisture": "High",
+        "effective_rainfall": "Low",
+        "etc_demand": "High",
+        "urgency": "Moderate"
+      },
+      {
+        "rule_id": "R10",
+        "soil_moisture": "Medium",
+        "effective_rainfall": "High",
+        "etc_demand": "Low",
+        "urgency": "Very_Low"
+      },
+      {
+        "rule_id": "R11",
+        "soil_moisture": "Medium",
+        "effective_rainfall": "High",
+        "etc_demand": "Medium",
+        "urgency": "Low"
+      },
+      {
+        "rule_id": "R12",
+        "soil_moisture": "Medium",
+        "effective_rainfall": "High",
+        "etc_demand": "High",
+        "urgency": "Low"
+      },
+      {
+        "rule_id": "R13",
+        "soil_moisture": "Medium",
+        "effective_rainfall": "Medium",
+        "etc_demand": "Low",
+        "urgency": "Low"
+      },
+      {
+        "rule_id": "R14",
+        "soil_moisture": "Medium",
+        "effective_rainfall": "Medium",
+        "etc_demand": "Medium",
+        "urgency": "Moderate"
+      },
+      {
+        "rule_id": "R15",
+        "soil_moisture": "Medium",
+        "effective_rainfall": "Medium",
+        "etc_demand": "High",
+        "urgency": "High"
+      },
+      {
+        "rule_id": "R16",
+        "soil_moisture": "Medium",
+        "effective_rainfall": "Low",
+        "etc_demand": "Low",
+        "urgency": "Moderate"
+      },
+      {
+        "rule_id": "R17",
+        "soil_moisture": "Medium",
+        "effective_rainfall": "Low",
+        "etc_demand": "Medium",
+        "urgency": "High"
+      },
+      {
+        "rule_id": "R18",
+        "soil_moisture": "Medium",
+        "effective_rainfall": "Low",
+        "etc_demand": "High",
+        "urgency": "High"
+      },
+      {
+        "rule_id": "R19",
+        "soil_moisture": "Low",
+        "effective_rainfall": "High",
+        "etc_demand": "Low",
+        "urgency": "Low"
+      },
+      {
+        "rule_id": "R20",
+        "soil_moisture": "Low",
+        "effective_rainfall": "High",
+        "etc_demand": "Medium",
+        "urgency": "Moderate"
+      },
+      {
+        "rule_id": "R21",
+        "soil_moisture": "Low",
+        "effective_rainfall": "High",
+        "etc_demand": "High",
+        "urgency": "High"
+      },
+      {
+        "rule_id": "R22",
+        "soil_moisture": "Low",
+        "effective_rainfall": "Medium",
+        "etc_demand": "Low",
+        "urgency": "Moderate"
+      },
+      {
+        "rule_id": "R23",
+        "soil_moisture": "Low",
+        "effective_rainfall": "Medium",
+        "etc_demand": "Medium",
+        "urgency": "High"
+      },
+      {
+        "rule_id": "R24",
+        "soil_moisture": "Low",
+        "effective_rainfall": "Medium",
+        "etc_demand": "High",
+        "urgency": "Critical"
+      },
+      {
+        "rule_id": "R25",
+        "soil_moisture": "Low",
+        "effective_rainfall": "Low",
+        "etc_demand": "Low",
+        "urgency": "High"
+      },
+      {
+        "rule_id": "R26",
+        "soil_moisture": "Low",
+        "effective_rainfall": "Low",
+        "etc_demand": "Medium",
+        "urgency": "Critical"
+      },
+      {
+        "rule_id": "R27",
+        "soil_moisture": "Low",
+        "effective_rainfall": "Low",
+        "etc_demand": "High",
+        "urgency": "Critical"
+      }
+    ]
+  },
+  "formal_verification": {
+    "grid_points_tested": 539,
+    "zero_rule_points": 0,
+    "rule_coverage_pct": 100.0,
+    "unique_rules_activated_count": 27,
+    "total_defined_rules": 27,
+    "max_1pct_moisture_step_jump": 3.84,
+    "soil_moisture_monotonicity_violations": 3,
+    "etc_monotonicity_violations": 12,
+    "repeatability_passed": true,
+    "missing_input_handled_safely": true,
+    "invalid_input_handled_safely": true
+  },
+  "nasa_fao56_simulation": {
+    "dry_summer_regime": {
+      "regime": "Dry Pre-Monsoon / Summer",
+      "station": "Greater Noida, India (28.4744 N, 77.5040 E)",
+      "weather_source": "NASA POWER Daily Agroclimatology (2024-02-15 to 2024-06-14)",
+      "days_simulated": 121,
+      "mean_et0_mm_day": 7.399,
+      "mean_etc_mm_day": 5.597,
+      "total_rainfall_mm": 29.12,
+      "total_etc_mm": 677.27,
+      "total_applied_irrigation_mm_fao": 691.53,
+      "fao_raw_trigger_days": 8,
+      "fis_advisory_trigger_days": 41,
+      "binary_trigger_agreement_pct": 72.73,
+      "urgency_vs_depletion_pearson_r": 0.7738
+    },
+    "kharif_monsoon_regime": {
+      "regime": "Kharif Monsoon",
+      "station": "Greater Noida, India (28.4744 N, 77.5040 E)",
+      "weather_source": "NASA POWER Daily Agroclimatology (2024-06-15 to 2024-10-12)",
+      "days_simulated": 120,
+      "mean_et0_mm_day": 4.521,
+      "mean_etc_mm_day": 3.051,
+      "total_rainfall_mm": 760.09,
+      "total_etc_mm": 366.17,
+      "total_applied_irrigation_mm_fao": 0.0,
+      "fao_raw_trigger_days": 0,
+      "fis_advisory_trigger_days": 0,
+      "binary_trigger_agreement_pct": 100.0,
+      "urgency_vs_depletion_pearson_r": 0.7495
+    }
+  },
+  "mendeley_iot_crosscheck": {
+    "status": "evaluated",
+    "file": "mendeley_Soil Moisture, Air Temperature and humidity, and Water Motor onoff Monitor data.AmritpalKaur.csv",
+    "total_rows": 3000,
+    "valid_rows": 3000,
+    "evaluated_sample_size": 600,
+    "pump_on_rate_pct": 52.3,
+    "scaling_note": "Scaled from [314.5, 984.8] to [0, 100]%.",
+    "mean_fis_urgency_when_motor_on": 81.77,
+    "mean_fis_urgency_when_motor_off": 35.11,
+    "threshold_55_agreement_pct": 93.0
+  },
+  "test_cases": [
+    {
+      "scenario": "Dry Soil + Heatwave (Mid-Season Rice)",
+      "inputs": {
+        "name": "Dry Soil + Heatwave (Mid-Season Rice)",
+        "sm": 18.0,
+        "rain": 0.0,
+        "t": 36.0,
+        "rh": 38.0,
+        "crop": "rice",
+        "stage": "mid_season",
+        "method": "flood"
+      },
+      "fao56": {
+        "et0_mm_day": 7.235,
+        "kc": 1.2,
+        "etc_mm_day": 8.682,
+        "effective_rainfall_mm_day": 0.0,
+        "net_irrigation_req_mm_day": 8.682,
+        "gross_irrigation_mm_day": 17.364
+      },
+      "fuzzy_output": {
+        "status": "ok",
+        "urgency_score": 90.55,
+        "urgency_category": "Critical",
+        "top_rule": {
+          "rule_id": "R27",
+          "firing_strength": 0.5607,
+          "if_clause": "Soil Moisture is Low AND Effective Rainfall is Low AND Crop Demand (ETc) is High",
+          "then_clause": "Irrigation Urgency is Critical",
+          "consequent": "Critical"
+        }
+      }
+    },
+    {
+      "scenario": "Adequate Moisture + Monsoon Rain (Maize)",
+      "inputs": {
+        "name": "Adequate Moisture + Monsoon Rain (Maize)",
+        "sm": 76.0,
+        "rain": 18.0,
+        "t": 27.0,
+        "rh": 82.0,
+        "crop": "maize",
+        "stage": "development",
+        "method": "drip"
+      },
+      "fao56": {
+        "et0_mm_day": 4.506,
+        "kc": 0.75,
+        "etc_mm_day": 3.38,
+        "effective_rainfall_mm_day": 14.4,
+        "net_irrigation_req_mm_day": 0.0,
+        "gross_irrigation_mm_day": 0.0
+      },
+      "fuzzy_output": {
+        "status": "ok",
+        "urgency_score": 9.54,
+        "urgency_category": "Very Low",
+        "top_rule": {
+          "rule_id": "R04",
+          "firing_strength": 0.54,
+          "if_clause": "Soil Moisture is High AND Effective Rainfall is Medium AND Crop Demand (ETc) is Low",
+          "then_clause": "Irrigation Urgency is Very Low",
+          "consequent": "Very_Low"
+        }
+      }
+    },
+    {
+      "scenario": "Moderate Soil + No Rain (Cotton Mid)",
+      "inputs": {
+        "name": "Moderate Soil + No Rain (Cotton Mid)",
+        "sm": 48.0,
+        "rain": 1.0,
+        "t": 33.0,
+        "rh": 48.0,
+        "crop": "cotton",
+        "stage": "mid_season",
+        "method": "drip"
+      },
+      "fao56": {
+        "et0_mm_day": 6.501,
+        "kc": 1.15,
+        "etc_mm_day": 7.476,
+        "effective_rainfall_mm_day": 0.5,
+        "net_irrigation_req_mm_day": 6.976,
+        "gross_irrigation_mm_day": 7.751
+      },
+      "fuzzy_output": {
+        "status": "ok",
+        "urgency_score": 75.0,
+        "urgency_category": "High",
+        "top_rule": {
+          "rule_id": "R17",
+          "firing_strength": 0.508,
+          "if_clause": "Soil Moisture is Medium AND Effective Rainfall is Low AND Crop Demand (ETc) is Medium",
+          "then_clause": "Irrigation Urgency is High",
+          "consequent": "High"
+        }
+      }
+    },
+    {
+      "scenario": "Low Moisture + Heavy Rain (Chickpea)",
+      "inputs": {
+        "name": "Low Moisture + Heavy Rain (Chickpea)",
+        "sm": 26.0,
+        "rain": 24.0,
+        "t": 24.0,
+        "rh": 75.0,
+        "crop": "chickpea",
+        "stage": "initial",
+        "method": "sprinkler"
+      },
+      "fao56": {
+        "et0_mm_day": 4.407,
+        "kc": 0.4,
+        "etc_mm_day": 1.763,
+        "effective_rainfall_mm_day": 19.2,
+        "net_irrigation_req_mm_day": 0.0,
+        "gross_irrigation_mm_day": 0.0
+      },
+      "fuzzy_output": {
+        "status": "ok",
+        "urgency_score": 36.68,
+        "urgency_category": "Low",
+        "top_rule": {
+          "rule_id": "R19",
+          "firing_strength": 0.4,
+          "if_clause": "Soil Moisture is Low AND Effective Rainfall is High AND Crop Demand (ETc) is Low",
+          "then_clause": "Irrigation Urgency is Low",
+          "consequent": "Low"
+        }
+      }
+    },
+    {
+      "scenario": "Missing Soil Moisture Safety Check",
+      "inputs": {
+        "name": "Missing Soil Moisture Safety Check",
+        "sm": null,
+        "rain": 2.0,
+        "t": 30.0,
+        "rh": 55.0,
+        "crop": "maize",
+        "stage": "mid_season",
+        "method": "drip"
+      },
+      "fao56": {
+        "et0_mm_day": 5.863,
+        "kc": 1.2,
+        "etc_mm_day": 7.036,
+        "effective_rainfall_mm_day": 1.0,
+        "net_irrigation_req_mm_day": 6.036,
+        "gross_irrigation_mm_day": 6.707
+      },
+      "fuzzy_output": {
+        "status": "insufficient_data",
+        "urgency_score": null,
+        "urgency_category": "Insufficient Data",
+        "top_rule": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,365 @@
+{
+  "crop_recommendation": {
+    "file": "data\\raw\\Crop_recommendation.csv",
+    "rows": 2200,
+    "columns": [
+      "N",
+      "P",
+      "K",
+      "temperature",
+      "humidity",
+      "ph",
+      "rainfall",
+      "label"
+    ],
+    "missing_values": {
+      "N": 0,
+      "P": 0,
+      "K": 0,
+      "temperature": 0,
+      "humidity": 0,
+      "ph": 0,
+      "rainfall": 0,
+      "label": 0
+    },
+    "duplicate_rows": 0,
+    "num_classes": 22,
+    "class_counts": {
+      "rice": 100,
+      "maize": 100,
+      "chickpea": 100,
+      "kidneybeans": 100,
+      "pigeonpeas": 100,
+      "mothbeans": 100,
+      "mungbean": 100,
+      "blackgram": 100,
+      "lentil": 100,
+      "pomegranate": 100,
+      "banana": 100,
+      "mango": 100,
+      "grapes": 100,
+      "watermelon": 100,
+      "muskmelon": 100,
+      "apple": 100,
+      "orange": 100,
+      "papaya": 100,
+      "coconut": 100,
+      "cotton": 100,
+      "jute": 100,
+      "coffee": 100
+    },
+    "feature_summary": {
+      "N": {
+        "count": 2200.0,
+        "mean": 50.5518,
+        "std": 36.9173,
+        "min": 0.0,
+        "25%": 21.0,
+        "50%": 37.0,
+        "75%": 84.25,
+        "max": 140.0
+      },
+      "P": {
+        "count": 2200.0,
+        "mean": 53.3627,
+        "std": 32.9859,
+        "min": 5.0,
+        "25%": 28.0,
+        "50%": 51.0,
+        "75%": 68.0,
+        "max": 145.0
+      },
+      "K": {
+        "count": 2200.0,
+        "mean": 48.1491,
+        "std": 50.6479,
+        "min": 5.0,
+        "25%": 20.0,
+        "50%": 32.0,
+        "75%": 49.0,
+        "max": 205.0
+      },
+      "temperature": {
+        "count": 2200.0,
+        "mean": 25.6162,
+        "std": 5.0637,
+        "min": 8.8257,
+        "25%": 22.7694,
+        "50%": 25.5987,
+        "75%": 28.5617,
+        "max": 43.6755
+      },
+      "humidity": {
+        "count": 2200.0,
+        "mean": 71.4818,
+        "std": 22.2638,
+        "min": 14.258,
+        "25%": 60.262,
+        "50%": 80.4731,
+        "75%": 89.9488,
+        "max": 99.9819
+      },
+      "ph": {
+        "count": 2200.0,
+        "mean": 6.4695,
+        "std": 0.7739,
+        "min": 3.5048,
+        "25%": 5.9717,
+        "50%": 6.425,
+        "75%": 6.9236,
+        "max": 9.9351
+      },
+      "rainfall": {
+        "count": 2200.0,
+        "mean": 103.4637,
+        "std": 54.9584,
+        "min": 20.2113,
+        "25%": 64.5517,
+        "50%": 94.8676,
+        "75%": 124.2675,
+        "max": 298.5601
+      }
+    }
+  },
+  "nasa_power": [
+    {
+      "file": "data\\raw\\nasa_power_greater_noida_20240101_20241231.csv",
+      "rows": 366,
+      "columns": [
+        "date",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "WS2M",
+        "ALLSKY_SFC_SW_DWN",
+        "PRECTOTCORR"
+      ],
+      "missing_values": {
+        "date": 0,
+        "T2M": 0,
+        "T2M_MAX": 0,
+        "T2M_MIN": 0,
+        "RH2M": 0,
+        "WS2M": 0,
+        "ALLSKY_SFC_SW_DWN": 0,
+        "PRECTOTCORR": 0
+      },
+      "date_range": [
+        "20240101",
+        "20241231"
+      ],
+      "summary": {
+        "T2M": {
+          "count": 366.0,
+          "mean": 25.5103,
+          "std": 8.1297,
+          "min": 10.61,
+          "25%": 18.2575,
+          "50%": 27.09,
+          "75%": 31.2225,
+          "max": 41.23
+        },
+        "T2M_MAX": {
+          "count": 366.0,
+          "mean": 32.4819,
+          "std": 7.4828,
+          "min": 17.51,
+          "25%": 26.665,
+          "50%": 32.035,
+          "75%": 37.5025,
+          "max": 48.5
+        },
+        "T2M_MIN": {
+          "count": 366.0,
+          "mean": 19.4866,
+          "std": 8.5299,
+          "min": 3.47,
+          "25%": 11.7,
+          "50%": 21.45,
+          "75%": 26.3675,
+          "max": 35.13
+        },
+        "RH2M": {
+          "count": 366.0,
+          "mean": 50.9978,
+          "std": 23.5286,
+          "min": 9.69,
+          "25%": 29.7675,
+          "50%": 48.6,
+          "75%": 72.025,
+          "max": 91.23
+        },
+        "WS2M": {
+          "count": 366.0,
+          "mean": 1.9273,
+          "std": 0.8199,
+          "min": 0.46,
+          "25%": 1.2925,
+          "50%": 1.8,
+          "75%": 2.3975,
+          "max": 5.51
+        },
+        "ALLSKY_SFC_SW_DWN": {
+          "count": 366.0,
+          "mean": 16.5155,
+          "std": 5.859,
+          "min": 1.38,
+          "25%": 12.33,
+          "50%": 16.48,
+          "75%": 21.0425,
+          "max": 28.27
+        },
+        "PRECTOTCORR": {
+          "count": 366.0,
+          "mean": 2.2627,
+          "std": 6.6995,
+          "min": 0.0,
+          "25%": 0.0,
+          "50%": 0.0,
+          "75%": 0.8125,
+          "max": 59.31
+        }
+      }
+    },
+    {
+      "file": "data\\raw\\nasa_power_pune_20240101_20241231.csv",
+      "rows": 366,
+      "columns": [
+        "date",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "WS2M",
+        "ALLSKY_SFC_SW_DWN",
+        "PRECTOTCORR"
+      ],
+      "missing_values": {
+        "date": 0,
+        "T2M": 0,
+        "T2M_MAX": 0,
+        "T2M_MIN": 0,
+        "RH2M": 0,
+        "WS2M": 0,
+        "ALLSKY_SFC_SW_DWN": 0,
+        "PRECTOTCORR": 0
+      },
+      "date_range": [
+        "20240101",
+        "20241231"
+      ],
+      "summary": {
+        "T2M": {
+          "count": 366.0,
+          "mean": 24.2364,
+          "std": 3.6174,
+          "min": 16.63,
+          "25%": 22.0025,
+          "50%": 23.89,
+          "75%": 25.7175,
+          "max": 33.57
+        },
+        "T2M_MAX": {
+          "count": 366.0,
+          "mean": 30.547,
+          "std": 4.8688,
+          "min": 23.09,
+          "25%": 27.0425,
+          "50%": 28.4,
+          "75%": 34.625,
+          "max": 42.11
+        },
+        "T2M_MIN": {
+          "count": 366.0,
+          "mean": 19.3324,
+          "std": 4.1048,
+          "min": 9.24,
+          "25%": 16.1375,
+          "50%": 20.85,
+          "75%": 22.49,
+          "max": 27.14
+        },
+        "RH2M": {
+          "count": 366.0,
+          "mean": 69.699,
+          "std": 20.8913,
+          "min": 22.58,
+          "25%": 50.185,
+          "50%": 76.24,
+          "75%": 88.6225,
+          "max": 96.3
+        },
+        "WS2M": {
+          "count": 366.0,
+          "mean": 2.7031,
+          "std": 1.3537,
+          "min": 0.84,
+          "25%": 1.8025,
+          "50%": 2.245,
+          "75%": 3.1175,
+          "max": 7.39
+        },
+        "ALLSKY_SFC_SW_DWN": {
+          "count": 366.0,
+          "mean": 17.4933,
+          "std": 5.2674,
+          "min": 3.5,
+          "25%": 14.0,
+          "50%": 17.74,
+          "75%": 21.4075,
+          "max": 28.52
+        },
+        "PRECTOTCORR": {
+          "count": 366.0,
+          "mean": 7.1433,
+          "std": 15.3994,
+          "min": 0.0,
+          "25%": 0.0,
+          "50%": 0.04,
+          "75%": 7.55,
+          "max": 125.97
+        }
+      }
+    }
+  ],
+  "mendeley_iot": [
+    {
+      "file": "data\\raw\\mendeley_Soil Moisture, Air Temperature and humidity, and Water Motor onoff Monitor data.AmritpalKaur.csv",
+      "rows": 3000,
+      "columns": [
+        "Soil Moisture",
+        "Temperature",
+        "Air Humidity",
+        "Pump Data"
+      ],
+      "missing_values": {
+        "Soil Moisture": 0,
+        "Temperature": 0,
+        "Air Humidity": 0,
+        "Pump Data": 0
+      },
+      "duplicate_rows": 0,
+      "sample_head": [
+        {
+          "Soil Moisture": 683.8029058,
+          "Temperature": 29.18490786,
+          "Air Humidity": 71.78969946,
+          "Pump Data": 0
+        },
+        {
+          "Soil Moisture": 408.5715671,
+          "Temperature": 33.70720471,
+          "Air Humidity": 77.97739053,
+          "Pump Data": 1
+        },
+        {
+          "Soil Moisture": 659.0920744,
+          "Temperature": 24.76031105,
+          "Air Humidity": 60.77628206,
+          "Pump Data": 1
+        }
+      ]
+    }
+  ]
+}
